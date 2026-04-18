@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta  charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>AICAM LIVE</title>
+        <link rel="stylesheet" href="style.css"/>
+    </head>
+    <body>
+        <div class="app-wrapper">
+            <div class ="video-section">
+                <div class="video-container">
+                <video id="cam" autoplay playsinline></video>
+                <canvas id="overlay"></canvas>
+                <p class="status" id="status">Starting Camera...</p>
+                </div>
+                <div class="chat-section">
+                    <div class="chat-header">AI Cam Assistant</div>
+                    <div class="chat-messages" id="messages">
+                    <div class="msg ai">Hi! I can see your camera feed. Try telling me to change your background!</div>
+                </div>
+                <div class="chat-input-row">
+          <input type="text" id="prompt" placeholder="Type a command..." />
+          <button onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>
