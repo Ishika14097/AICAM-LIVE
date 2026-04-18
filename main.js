@@ -5,6 +5,9 @@ const statusEl = document.getElementById('status');
 const messagesEl = document.getElementById('messages');
 const promptEl = document.getElementById('prompt');
 
+// YOUR GROQ API KEY
+const GROQ_API_KEY = 'paste_your_key_here';
+
 // Start the camera
 navigator.mediaDevices.getUserMedia({ video: true })
   .then(function(stream) {
@@ -17,27 +20,58 @@ navigator.mediaDevices.getUserMedia({ video: true })
     statusEl.style.color = '#E24B4A';
   });
 
-// Match canvas size to video and draw overlay
+// Match canvas size to video
 setInterval(function() {
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
 }, 1000);
 
-// Send a message in the chat
-function sendMessage() {
+// Send message to Groq AI
+async function sendMessage() {
   const text = promptEl.value.trim();
   if (!text) return;
 
   addMessage(text, 'user');
   promptEl.value = '';
+  addMessage('Thinking...', 'ai');
 
-  // Placeholder AI reply for now
-  setTimeout(function() {
-    addMessage("Got it! AI background features are coming in the next step.", 'ai');
-  }, 600);
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + GROQ_API_KEY
+      },
+      body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        messages: [
+          {
+            role: 'system',
+            content: 'You are an AI assistant built into a live camera web app. You can see the user through their webcam. Help them with background changes, answer questions, and be friendly and concise.'
+          },
+          {
+            role: 'user',
+            content: text
+          }
+        ]
+      })
+    });
+
+    const data = await response.json();
+    console.log('Groq response:', JSON.stringify(data));
+const reply = data.choices?.[0]?.message?.content || data.error?.message || 'Something went wrong';
+
+    // Remove thinking message
+    messagesEl.removeChild(messagesEl.lastChild);
+    addMessage(reply, 'ai');
+
+  } catch (err) {
+    messagesEl.removeChild(messagesEl.lastChild);
+    addMessage('Error: ' + err.message, 'ai');
+  }
 }
 
-// Add a message bubble to the chat
+// Add message bubble
 function addMessage(text, sender) {
   const div = document.createElement('div');
   div.className = 'msg ' + sender;
@@ -46,7 +80,7 @@ function addMessage(text, sender) {
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
-// Allow pressing Enter to send
+// Enter key to send
 promptEl.addEventListener('keydown', function(e) {
   if (e.key === 'Enter') sendMessage();
 });
